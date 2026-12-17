@@ -1,0 +1,111 @@
+/* Garrett Fisher | Section 001 | December 16, 2026 */
+/* Custom From-Scratch Stylesheet */
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #f4f1ea;
+    color: #222222;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+h1, h2, h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: #1b263b;
+}
+
+a {
+    color: #8b2635;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Div 1: Top Header / Navigation */
+.header-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: #1b263b;
+    color: #ffffff;
+    padding: 15px 25px;
+    border-bottom: 3px solid #c9a227;
+}
+
+.header-bar a {
+    color: #ffffff;
+    margin-right: 18px;
+}
+
+.header-bar a:hover {
+    color: #f4d35e;
+}
+
+/* Div 2: Main Content Container */
+.main-content {
+    position: relative;
+    max-width: 860px;
+    margin: 25px auto;
+    padding: 25px 30px;
+    background-color: #ffffff;
+    border: 1px solid #d8d2c5;
+}
+
+/* Div 3: Highlight / Stats Callout Box */
+.band-box {
+    position: relative;
+    background-color: #eef2f6;
+    border-left: 5px solid #1b263b;
+    padding: 15px 20px;
+    margin: 20px 0;
+}
+
+/* Div 4: Media & Embed Sections */
+.media-block {
+    margin: 25px 0;
+    padding-top: 10px;
+    border-top: 1px solid #e0dcd3;
+    scroll-margin-top: 70px;
+}
+
+.feature-img {
+    max-width: 100%;
+    height: auto;
+    max-height: 360px;
+    display: block;
+    margin: 15px 0;
+    border: 2px solid #1b263b;
+}
+
+.video-container {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.video-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.footer-bar {
+    background-color: #1b263b;
+    color: #ffffff;
+    text-align: center;
+    padding: 15px;
+    font-size: 14px;
+}
+
+.footer-bar a {
+    color: #f4d35e;
+}

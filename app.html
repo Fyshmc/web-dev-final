@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Garrett Fisher | Section 001 | December 16, 2026 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Game</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #111111;
+            color: #ffffff;
+            text-align: center;
+            margin: 0;
+            padding: 25px;
+        }
+        a {
+            color: #90e0ef;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        canvas {
+            background-color: #000000;
+            border: 2px solid #ffffff;
+            display: block;
+            margin: 15px auto;
+        }
+        button {
+            padding: 8px 18px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .info {
+            font-size: 16px;
+            margin: 8px 0;
+        }
+        .scoreboard {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            font-size: 17px;
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div>
+        <a href="scratch.html">&larr; Back to Music Page</a> |
+        <a href="../index.html">Resume</a>
+    </div>
+
+    <h1>Snake</h1>
+    <div class="scoreboard">
+        <div>Score: <span id="score">0</span></div>
+        <div>High Score: <span id="highScore">0</span></div>
+    </div>
+    <canvas id="board" width="400" height="400"></canvas>
+    <div class="info" id="status">Use Arrow Keys or WASD to move.</div>
+    <button id="restartBtn">Restart</button>
+
+    <script>
+        const canvas = document.getElementById("board");
+        const ctx = canvas.getContext("2d");
+        const scoreEl = document.getElementById("score");
+        const highScoreEl = document.getElementById("highScore");
+        const statusEl = document.getElementById("status");
+        const restartBtn = document.getElementById("restartBtn");
+
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+        const FOOD_COUNT = 3;
+
+        let highScore = Number(localStorage.getItem("snakeHighScore")) || 0;
+        highScoreEl.textContent = highScore;
+
+        let snake, foods, dx, dy, score, gameOver, loop, turnLocked;
+
+        function init() {
+            snake = [{ x: 10, y: 10 }];
+            foods = [];
+            dx = 1;
+            dy = 0;
+            score = 0;
+            gameOver = false;
+            turnLocked = false;
+            scoreEl.textContent = score;
+            statusEl.textContent = "Use Arrow Keys or WASD to move.";
+            fillFoods();
+            draw();
+            clearInterval(loop);
+            loop = setInterval(tick, 120);
+        }
+
+        function isOccupied(x, y) {
+            return (
+                snake.some(part => part.x === x && part.y === y) ||
+                foods.some(item => item.x === x && item.y === y)
+            );
+        }
+
+        function spawnOneFood() {
+            const maxTiles = tileCount * tileCount;
+            if (snake.length + foods.length >= maxTiles) return;
+
+            let x, y;
+            do {
+                x = Math.floor(Math.random() * tileCount);
+                y = Math.floor(Math.random() * tileCount);
+            } while (isOccupied(x, y));
+
+            foods.push({ x, y });
+        }
+
+        function fillFoods() {
+            while (foods.length < FOOD_COUNT) {
+                spawnOneFood();
+                if (snake.length + foods.length >= tileCount * tileCount) break;
+            }
+        }
+
+        function tick() {
+            if (gameOver) return;
+            turnLocked = false;
+
+            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+
+            if (
+                head.x < 0 || head.x >= tileCount ||
+                head.y < 0 || head.y >= tileCount ||
+                snake.some(part => part.x === head.x && part.y === head.y)
+            ) {
+                gameOver = true;
+                statusEl.textContent = "Game Over! Press Restart to play again.";
+                clearInterval(loop);
+                return;
+            }
+
+            snake.unshift(head);
+
+            const eatenIndex = foods.findIndex(item => item.x === head.x && item.y === head.y);
+            if (eatenIndex !== -1) {
+                score++;
+                scoreEl.textContent = score;
+                if (score > highScore) {
+                    highScore = score;
+                    highScoreEl.textContent = highScore;
+                    localStorage.setItem("snakeHighScore", highScore);
+                }
+                foods.splice(eatenIndex, 1);
+                fillFoods();
+            } else {
+                snake.pop();
+            }
+
+            draw();
+        }
+
+        function draw() {
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#ff4d4d";
+            foods.forEach(item => {
+                ctx.fillRect(item.x * gridSize, item.y * gridSize, gridSize - 1, gridSize - 1);
+            });
+
+            ctx.fillStyle = "#4ade80";
+            snake.forEach(part => {
+                ctx.fillRect(part.x * gridSize, part.y * gridSize, gridSize - 1, gridSize - 1);
+            });
+        }
+
+        document.addEventListener("keydown", e => {
+            if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+                e.preventDefault();
+            }
+            if (turnLocked) return;
+
+            if ((e.key === "ArrowUp" || e.key === "w" || e.key === "W") && dy !== 1) {
+                dx = 0; dy = -1; turnLocked = true;
+            } else if ((e.key === "ArrowDown" || e.key === "s" || e.key === "S") && dy !== -1) {
+                dx = 0; dy = 1; turnLocked = true;
+            } else if ((e.key === "ArrowLeft" || e.key === "a" || e.key === "A") && dx !== 1) {
+                dx = -1; dy = 0; turnLocked = true;
+            } else if ((e.key === "ArrowRight" || e.key === "d" || e.key === "D") && dx !== -1) {
+                dx = 1; dy = 0; turnLocked = true;
+            }
+        });
+
+        restartBtn.addEventListener("click", init);
+        init();
+    </script>
+</body>
+</html>
